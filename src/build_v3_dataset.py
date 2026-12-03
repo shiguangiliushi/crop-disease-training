@@ -47,6 +47,48 @@ CLASSES = [
 IMAGE_SUFFIXES = {'.jpg', '.jpeg', '.png', '.bmp', '.webp'}
 
 
+def sha256_of(path: pathlib.Path) -> str:
+    import hashlib
+
+    digest = hashlib.sha256()
+    with open(path, 'rb') as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def existing_index(base: pathlib.Path) -> tuple[set[str], dict[str, str]]:
+    """返回 (全 split 的文件名集合, {内容哈希: 位置})，用于拦截重复。"""
+    names: set[str] = set()
+    hashes: dict[str, str] = {}
+    for split in ('train', 'val', 'test'):
+        for image in (base / 'images' / split).iterdir():
+            if image.suffix.lower() in IMAGE_SUFFIXES:
+                names.add(image.name)
+                hashes.setdefault(sha256_of(image), f'{split}/{image.name}')
+    return names, hashes
+
+
+def check_new_against_base(new_images: pathlib.Path, base: pathlib.Path) -> list[str]:
+    """新图不能与**任何** split 重名、也不能与已有图片内容相同。
+
+    为什么也要比 val/test：补标时很可能"从网上重新下一张已经有了的图"，
+    文件名不同但内容一样 —— 直接并进 train 就是新的人为泄漏，
+    前面花力气去重就白做了。
+    """
+    names, hashes = existing_index(base)
+    problems = []
+    for image in sorted(new_images.iterdir()):
+        if image.suffix.lower() not in IMAGE_SUFFIXES:
+            continue
+        if image.name in names:
+            problems.append(f'文件名与已有图片冲突：{image.name}')
+        digest = sha256_of(image)
+        if digest in hashes:
+            problems.append(f'内容与已有图片重复：{image.name} == {hashes[digest]}')
+    return problems
+
+
 def validate(images_dir: pathlib.Path, labels_dir: pathlib.Path) -> int:
     """先跑一遍 check_annotations，坏标签不进 v3。"""
     script = pathlib.Path(__file__).with_name('check_annotations.py')
@@ -80,6 +122,13 @@ def main():
     # ① 新标注自检（图片过小、id 越界、坐标未归一化、重复图……）
     if validate(new_images, new_labels) != 0:
         raise SystemExit('新标注未通过自检，已中止（v3 未生成）')
+
+    problems = check_new_against_base(new_images, base)
+    if problems:
+        print(f'\n✗ 新图与基线数据集冲突（{len(problems)} 条）：')
+        for message in problems[:20]:
+            print(f'  - {message}')
+        raise SystemExit('已中止：这些图并进 train 会造成新的 train/val/test 泄漏')
 
     new_count = len([p for p in new_images.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES])
     print(f'\n新增 {new_count} 张，将并入 train（val/test 保持不变）')
