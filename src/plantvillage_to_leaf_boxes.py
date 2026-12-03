@@ -6,7 +6,7 @@ PlantVillage 是**纯色背景、离体单叶**；本项目的 test 是 PlantDoc
 背景照片。两者分布差得远：
 
 - 拿 PV 训**检测器**：整图框会教出"叶片占满画面、框贴边"的先验，
-  在多叶田间图上定位反而可能变差 —— 所以这里强制限量（默认 25% 以内）。
+  在多叶田间图上定位反而可能变差 —— 所以这里强制限量（默认不超过新图总量的 30%）。
 - 拿 PV 训**分类器**：PV 图本身就是"叶片特写"，正好是两段式裁图后的形态，
   这才是它的最佳用途（另见 docs 里关于逐叶分类器退化的记录）。
 
@@ -91,11 +91,19 @@ def main():
     parser.add_argument('--dry-run', action='store_true', help='只报告，不复制')
     args = parser.parse_args()
 
+    if not 0 <= args.class_id <= 16:
+        raise SystemExit(f'--class-id {args.class_id} 越界：本数据集是 17 类，应为 0~16')
+
     src = pathlib.Path(args.src)
     candidates = collect(src)
     print(f'发现候选 {len(candidates)} 张')
 
     known = base_hashes(pathlib.Path(args.base))
+    # 已经落地到 new_annotations/ 的图同样要跳过，否则重跑会拷第二遍
+    out_dir = pathlib.Path(args.out)
+    for image in (out_dir / 'images').glob('*'):
+        if image.suffix.lower() in IMAGE_SUFFIXES:
+            known.setdefault(sha256_of(image), f'new_annotations/{image.name}')
     rng = random.Random(args.seed)
     rng.shuffle(candidates)
 
