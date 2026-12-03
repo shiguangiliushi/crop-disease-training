@@ -15,7 +15,7 @@
 #   bash train_v3.sh                  # 正式训练
 #
 # 训练完**立刻**把权重下载回本地再关机（实例连续关机 15 天会释放）：
-#   scp -P <端口> ubuntu@<地址>:/root/autodl-tmp/runs/train_v3/weights/best.pt \
+#   scp -P <端口> root@<地址>:/root/autodl-tmp/runs/train_v3/weights/best.pt \
 #       "D:\新建文件夹\crop-disease-training\models\best_plantdoc17_v3.pt"
 # ============================================================================
 
@@ -45,7 +45,16 @@ say() { printf '\n== %s ==\n' "$*"; }
 
 say '1/4 检查文件'
 for f in "$DATA"; do
-  [[ -f "$f" ]] || { echo "缺少配置文件：$f（先把 configs 传上来）"; exit 1; }
+  if [[ ! -f "$f" ]]; then
+    alt="$(basename "$f")"
+    if [[ -f "$alt" ]]; then
+      echo "  （$f 不存在，改用根目录的 $alt）"
+      DATA="$alt"
+    else
+      echo "缺少配置文件：$f（把 configs/ 传上来，或放根目录并设 DATA=$alt）"
+      exit 1
+    fi
+  fi
 done
 for split in train val test; do
   d="$BASE/images/$split"
@@ -69,6 +78,16 @@ if [[ "$train_n" -le 1237 ]]; then
   exit 1
 fi
 echo "  ✓ val=400 test=155 train=$train_n（v2 基线 1237，新增 $((train_n - 1237)) 张）"
+
+say '2.5/4 生成运行时配置（yaml 里的 path 可能是 Windows 路径，不能直接用）'
+RUNTIME_YAML="configs/_runtime_v3.yaml"
+mkdir -p configs
+ABS_BASE="$(cd "$BASE" && pwd)"
+# 只替换 path 这一行，其余（train/val/test/nc/names）原样保留
+sed -E "s|^path:.*|path: ${ABS_BASE}|" "$DATA" > "$RUNTIME_YAML"
+echo "  path = ${ABS_BASE}"
+echo "  运行时配置 = ${RUNTIME_YAML}"
+DATA="$RUNTIME_YAML"
 
 say '3/4 训练参数'
 cat <<EOF
@@ -100,8 +119,8 @@ echo "  sha256：$(sha256sum "$BEST" | cut -d' ' -f1)"
 echo "  大小：$(du -h "$BEST" | cut -f1)"
 echo
 echo '⚠️ 现在立刻把权重和 results.csv 下载回本地，再关机（15 天释放期限）：'
-echo "  scp -P <端口> ubuntu@<地址>:$PWD/$BEST  \"D:\\新建文件夹\\crop-disease-training\\models\\best_plantdoc17_v3.pt\""
-echo "  scp -P <端口> ubuntu@<地址>:$PWD/$PROJECT/$NAME/results.csv  \"D:\\新建文件夹\\crop-disease-training\\models\\results_plantdoc17_v3.csv\""
+echo "  scp -P <端口> root@<地址>:$PWD/$BEST  \"D:\\新建文件夹\\crop-disease-training\\models\\best_plantdoc17_v3.pt\""
+echo "  scp -P <端口> root@<地址>:$PWD/$PROJECT/$NAME/results.csv  \"D:\\新建文件夹\\crop-disease-training\\models\\results_plantdoc17_v3.csv\""
 echo
 echo '回到本地后跑三方对比（v1 / v2 / v3），达标才换线上权重：'
 echo '  python src/compare_models_on_test.py'
