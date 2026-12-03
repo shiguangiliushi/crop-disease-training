@@ -1,0 +1,26 @@
+# PlantDoc(VOC) -> YOLO 检测配置（云端版，AutoDL 实例路径）
+# 框是「叶片级」：一张图里每片叶子一个框，不是病灶级
+path: /root/autodl-tmp/datasets_plantdoc640
+train: images/train
+val: images/val
+
+nc: 17
+names: [
+  'Apple___Apple_scab',
+  'Apple___Cedar_apple_rust',
+  'Grape___Black_rot',
+  'Corn___Cercospora_leaf_spot Gray_leaf_spot',
+  'Corn___Common_rust',
+  'Corn___Northern_Leaf_Blight',
+  'Pepper,_bell___Bacterial_spot',
+  'Potato___Early_blight',
+  'Potato___Late_blight',
+  'Squash___Powdery_mildew',
+  'Tomato___Bacterial_spot',
+  'Tomato___Early_blight',
+  'Tomato___Late_blight',
+  'Tomato___Leaf_Mold',
+  'Tomato___Septoria_leaf_spot',
+  'Tomato___Tomato_mosaic_virus',
+  'Tomato___Tomato_Yellow_Leaf_Curl_Virus'
+]
