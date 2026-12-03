@@ -1,0 +1,26 @@
+# 只用干净 test（去掉 v1 训练里见过的 11 张泄漏图），供 v1/v2 公平对比
+path: D:\新建文件夹\crop-disease-training\datasets_plantdoc_v2_cleantest
+train: images/test
+val: images/test
+test: images/test
+
+nc: 17
+names: [
+  'Apple___Apple_scab',
+  'Apple___Cedar_apple_rust',
+  'Grape___Black_rot',
+  'Corn___Cercospora_leaf_spot Gray_leaf_spot',
+  'Corn___Common_rust',
+  'Corn___Northern_Leaf_Blight',
+  'Pepper,_bell___Bacterial_spot',
+  'Potato___Early_blight',
+  'Potato___Late_blight',
+  'Squash___Powdery_mildew',
+  'Tomato___Bacterial_spot',
+  'Tomato___Early_blight',
+  'Tomato___Late_blight',
+  'Tomato___Leaf_Mold',
+  'Tomato___Septoria_leaf_spot',
+  'Tomato___Tomato_mosaic_virus',
+  'Tomato___Tomato_Yellow_Leaf_Curl_Virus'
+]

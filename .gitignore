@@ -20,3 +20,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+
+# PlantDoc 数据集副本（每份 120MB+，第 536 批）：只留在本地/云盘，不进 git
+datasets_plantdoc*/
+*.tar
