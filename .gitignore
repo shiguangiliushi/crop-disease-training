@@ -24,3 +24,7 @@ venv/
 # PlantDoc 数据集副本（每份 120MB+，第 536 批）：只留在本地/云盘，不进 git
 datasets_plantdoc*/
 *.tar
+
+# 补标工作目录（第 542 批）：外部图片有版权/体积问题，默认不入库
+# 若要把标注长期存档，建议单独打包 zip 存云盘，而不是提交到公开仓库
+new_annotations/
