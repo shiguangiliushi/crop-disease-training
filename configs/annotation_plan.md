@@ -154,6 +154,46 @@ python src/plantvillage_to_leaf_boxes.py \
 脚本会：确定性抽样、与 `datasets_plantdoc_v2` 全部 split 按 SHA256 去重、
 PV 内部去重、生成 `11 0.5 0.5 0.96 0.96`、写出 `plantvillage_manifest.csv` 供人工过框。
 
+## 外部图片来源与许可（补标必读）
+
+### 先说一个查证结果：PlantDoc 已无剩余
+
+原始 PlantDoc 里 `Tomato Early blight leaf` 共 **89 张图**，我们的数据集里已有 **88 张**
+（54 train + 24 val + 9 test + 1 张因 train 内部重复被去重）。**没有藏着的样本可捞**。
+
+### 因此外部图源只有三类，可用性差别很大
+
+| 来源 | 许可 | 可用性 |
+|---|---|---|
+| Wikimedia Commons | CC BY / CC BY-SA / 公有领域 | ✅ 可用，但**数量少**（番茄早疫田间照约 5~10 张） |
+| PlantVillage | CC BY-SA | ✅ 可用，但纯色背景，只当填料（≤30%） |
+| 大学推广站（extension）PDF 里的照片 | 通常版权保留 | ❌ 不要用，即使"看起来公开" |
+
+### 用到 CC 图必须做一件事：留 attribution
+
+CC BY / CC BY-SA 要求署名。训练用途虽不传播原图，但**记录来源是底线**，也让以后能复现。
+每加一张外部图，在 `new_annotations/image_credits.csv` 记一行：
+
+```csv
+filename,source_url,author,license,note
+tomato-early-blight-01.jpg,https://commons.wikimedia.org/...,Dwight Sipler,CC BY 2.0,田间叶片
+```
+
+`build_v3_dataset.py` 不会校验这个文件，但它必须存在——答辩/审计时"图从哪来"要能回答。
+
+### 现实目标下调
+
+原计划 30 张田间照，按上面的可用性很难凑齐，建议调整为：
+
+| 来源 | 原计划 | 现实目标 |
+|---|---|---|
+| 田间/网络照 | 30 | **8~12** |
+| PlantVillage | ≤13 | ≤13 |
+| 合计 | 43 | **20~25** |
+
+预期效果也随之调整为：番茄早疫 test 召回 **0.26 → 0.35~0.45**（而不是 0.7+）。
+这是数据量决定的，不是训练技巧能补的。
+
 ## 文件放法
 
 ```

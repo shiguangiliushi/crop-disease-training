@@ -28,3 +28,6 @@ datasets_plantdoc*/
 # 补标工作目录（第 542 批）：外部图片有版权/体积问题，默认不入库
 # 若要把标注长期存档，建议单独打包 zip 存云盘，而不是提交到公开仓库
 new_annotations/
+
+# train_v3.sh 在实例上生成的运行时配置（path 指向实例绝对路径），不入库
+configs/_runtime*.yaml
