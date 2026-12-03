@@ -128,6 +128,32 @@ class_id  cx  cy  w  h
 
 标完跑 `src/check_annotations.py`，上面三类都能被拦下来。
 
+## PlantVillage 作为补充：限量、且只当填料
+
+PlantVillage（PV）是**纯色背景、离体单叶**；本项目 test 是 PlantDoc 的田间/杂乱背景照片。
+两者分布差得远，所以：
+
+| 用途 | 结论 |
+|---|---|
+| 训**检测器** | 只能当填料，**不超过新图总量的 30%**；整图框会教出"叶片占满画面"的先验 |
+| 训**分类器** | 这才是主用途 —— PV 图就是"叶片特写"，正对两段式裁图后的形态 |
+
+### 用 PV 补检测数据的硬规则
+
+1. 占比 ≤ 30%（43 张里最多 13 张 PV）。
+2. 生成整图框后**必须逐张过目**：多叶、带茎、叶片偏边的图会圈进大片背景，直接删。
+3. 只在本地用，图片与标签落在 `new_annotations/`（已被 .gitignore 忽略）。
+   用前看一眼 Kaggle 数据集页的许可条款；本仓库只保留脚本与类别映射，不留原始数据。
+
+```bash
+python src/plantvillage_to_leaf_boxes.py \
+    --src D:/datasets/PlantVillage/Tomato___Early_blight \
+    --class-id 11 --limit 13
+```
+
+脚本会：确定性抽样、与 `datasets_plantdoc_v2` 全部 split 按 SHA256 去重、
+PV 内部去重、生成 `11 0.5 0.5 0.96 0.96`、写出 `plantvillage_manifest.csv` 供人工过框。
+
 ## 文件放法
 
 ```
