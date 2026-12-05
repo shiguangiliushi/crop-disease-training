@@ -31,3 +31,6 @@ new_annotations/
 
 # train_v3.sh 在实例上生成的运行时配置（path 指向实例绝对路径），不入库
 configs/_runtime*.yaml
+
+# 裁图分类数据集（第 564 批）：从 PlantDoc 派生，体积小但可由脚本重建，不入库
+datasets_crop_cls*/
