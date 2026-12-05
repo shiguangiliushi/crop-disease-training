@@ -34,3 +34,6 @@ configs/_runtime*.yaml
 
 # 裁图分类数据集（第 564 批）：从 PlantDoc 派生，体积小但可由脚本重建，不入库
 datasets_crop_cls*/
+
+# 上传暂存目录（第 564 批）：打包上传 AutoDL 的本地副本，可重建，不入库
+upload_bundle/
